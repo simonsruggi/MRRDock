@@ -3,11 +3,27 @@ import Foundation
 /// Minimal Model Context Protocol server over stdio (newline-delimited JSON-RPC 2.0).
 /// Started with `--mcp` instead of the menu bar UI, so Claude, Cursor and other
 /// MCP clients can read the app's data. Tools only read: nothing here changes app state.
+
+/// What a tool advertises in tools/list. Kept apart from the handler so the Linux build
+/// in glama/ can answer introspection with the same definitions the app ships.
+struct MCPToolSpec {
+    let name: String
+    let description: String
+    let inputSchema: [String: Any]
+}
+
 struct MCPTool {
     let name: String
     let description: String
     let inputSchema: [String: Any]
     let handler: ([String: Any]) throws -> Any
+
+    init(_ spec: MCPToolSpec, handler: @escaping ([String: Any]) throws -> Any) {
+        name = spec.name
+        description = spec.description
+        inputSchema = spec.inputSchema
+        self.handler = handler
+    }
 }
 
 struct MCPToolError: Error, CustomStringConvertible {

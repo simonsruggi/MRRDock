@@ -6,26 +6,19 @@ import Foundation
 enum MRRDockTools {
     static func server() -> MCPServer {
         MCPServer(
-            name: "mrrdock",
-            instructions: "MRR, ARR, revenue and subscriptions from the revenue platforms connected in MRRDock (Stripe, RevenueCat, Paddle, Lemon Squeezy, Polar, Dodo Payments, Gumroad). Amounts are in the app's display currency. Read-only.",
+            name: MRRDockCatalog.serverName,
+            instructions: MRRDockCatalog.instructions,
             tools: [mrr, history]
         )
     }
 
     private static let mrr = MCPTool(
-        name: "get_mrr",
-        description: "Current MRR, ARR, revenue of the last 28 days, active subscriptions and trials, in total and per connected platform, fetched live from the providers. Includes the change against 30 days ago when the history reaches that far.",
-        inputSchema: ["type": "object", "properties": [String: Any]()],
+        MRRDockCatalog.mrr,
         handler: { _ in try MCPServer.wait { try await liveMRR() } }
     )
 
     private static let history = MCPTool(
-        name: "get_mrr_history",
-        description: "Daily total MRR recorded by MRRDock, oldest first: one value per day, the last reading of that day.",
-        inputSchema: [
-            "type": "object",
-            "properties": ["days": ["type": "integer", "minimum": 1, "maximum": 730, "default": 90]],
-        ],
+        MRRDockCatalog.history,
         handler: { args in
             let days = args.int("days", default: 90, range: 1...730)
             return try MCPServer.wait { dailyHistory(days: days) }
