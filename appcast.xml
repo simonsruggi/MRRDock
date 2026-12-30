@@ -6,22 +6,23 @@
         <description>MRRDock update feed</description>
         <language>en</language>
         <item>
-            <title>Version 1.2.0</title>
-            <pubDate>Fri, 30 Oct 2026 21:26:59 +0100</pubDate>
-            <sparkle:version>5</sparkle:version>
-            <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+            <title>Version 1.2.1</title>
+            <pubDate>Wed, 30 Dec 2026 02:42:16 +0100</pubDate>
+            <sparkle:version>6</sparkle:version>
+            <sparkle:shortVersionString>1.2.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h3>Ask your AI assistant</h3>
+<h3>RevenueCat figures that match your dashboard</h3>
 <ul>
-<li><b>MCP server</b> — Claude, Cursor and other MCP clients can now ask MRRDock for your MRR, ARR, revenue, subscriptions and MRR history, in total and per platform. Set it up in one line: see “Use it with Claude” in the README.</li>
-<li><b>Your keys stay put</b> — API keys never leave the macOS Keychain: MRRDock calls the platforms itself and hands over only the numbers. The tools only read.</li>
+<li><b>No more exchange rate drift</b> — MRR, revenue and history are now read from RevenueCat in your display currency. Before, MRRDock converted the dollar total at today's rate, so the number moved with the dollar and didn't match a dashboard set to euros or pounds.</li>
+<li><b>Changing currency reloads the chart</b> — the past is read again in the new currency.</li>
+<li><b>A warning when the chart can't update</b> — if an API key can't read the history, its source says so in Sources, with the reason. RevenueCat keys need read access to charts as well as to the overview.</li>
 </ul>
             ]]></description>
-            <enclosure url="https://github.com/simonsruggi/MRRDock/releases/download/v1.2.0/MRRDock.zip"
+            <enclosure url="https://github.com/simonsruggi/MRRDock/releases/download/v1.2.1/MRRDock.zip"
                        type="application/octet-stream"
-                       sparkle:edSignature="Hl05pHwzJ8vZoHv4i3YWRKEtvCiSreD7K1OXKkW/95j1Y4kNtRBbmTf/MM2+i6g8WW8JdX6VSQnM/2eyqcBhBg=="
-                       length="2667284"/>
+                       sparkle:edSignature="n1uYg1UZcJLbJL1Ukj/kYLunAoOblcOuKXHEtegxeWowslTltrjX7NoM7FCbr+rh29WAswXl8ZoA81w22CzvDw=="
+                       length="2681404"/>
         </item>
     </channel>
 </rss>
