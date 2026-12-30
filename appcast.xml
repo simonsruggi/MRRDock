@@ -6,23 +6,21 @@
         <description>MRRDock update feed</description>
         <language>en</language>
         <item>
-            <title>Version 1.2.1</title>
-            <pubDate>Wed, 30 Dec 2026 02:42:16 +0100</pubDate>
-            <sparkle:version>6</sparkle:version>
-            <sparkle:shortVersionString>1.2.1</sparkle:shortVersionString>
+            <title>Version 1.2.2</title>
+            <pubDate>Wed, 30 Dec 2026 02:48:50 +0100</pubDate>
+            <sparkle:version>7</sparkle:version>
+            <sparkle:shortVersionString>1.2.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h3>RevenueCat figures that match your dashboard</h3>
+<h3>New versions reach you sooner</h3>
 <ul>
-<li><b>No more exchange rate drift</b> — MRR, revenue and history are now read from RevenueCat in your display currency. Before, MRRDock converted the dollar total at today's rate, so the number moved with the dollar and didn't match a dashboard set to euros or pounds.</li>
-<li><b>Changing currency reloads the chart</b> — the past is read again in the new currency.</li>
-<li><b>A warning when the chart can't update</b> — if an API key can't read the history, its source says so in Sources, with the reason. RevenueCat keys need read access to charts as well as to the overview.</li>
+<li><b>Hourly update checks</b> — MRRDock now looks for updates every hour instead of every 6.</li>
 </ul>
             ]]></description>
-            <enclosure url="https://github.com/simonsruggi/MRRDock/releases/download/v1.2.1/MRRDock.zip"
+            <enclosure url="https://github.com/simonsruggi/MRRDock/releases/download/v1.2.2/MRRDock.zip"
                        type="application/octet-stream"
-                       sparkle:edSignature="n1uYg1UZcJLbJL1Ukj/kYLunAoOblcOuKXHEtegxeWowslTltrjX7NoM7FCbr+rh29WAswXl8ZoA81w22CzvDw=="
-                       length="2681404"/>
+                       sparkle:edSignature="QqYIrC2LeueglvvvGyVx/225H7ucgGpdz/yiINWI/YEW8k6PXG8auR2ZGCJ1J5YOzKRlwvN0Tq2+F5k59y8aCw=="
+                       length="2681422"/>
         </item>
     </channel>
 </rss>
