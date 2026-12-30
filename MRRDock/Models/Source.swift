@@ -284,7 +284,7 @@ enum MRRHistory {
     static func backfilled(_ points: [MRRPoint], with totals: [Date: Double], currency: String,
                            now: Date = Date(), calendar: Calendar = .current) -> [MRRPoint] {
         let today = calendar.startOfDay(for: now)
-        let ownRecent = points.filter { $0.date >= today }
+        let ownRecent = points.filter { $0.date >= today && $0.currency == currency }
         var historical = totals
             .filter { $0.key < today }
             .map { MRRPoint(date: $0.key, mrr: $0.value, currency: currency) }

@@ -8,7 +8,7 @@ macOS menu bar app showing aggregated MRR across payment platforms. No account, 
 - **Platform**: macOS 14+ · **Build**: Swift Package Manager, **no dependencies**
 - **Storage**: `~/Library/Application Support/MRRDock/data.json` (settings, sources, MRR history) + `fx.json` (rate cache); secrets in the login Keychain under service `com.simone.mrrdock`
 - **Exchange rates**: Yahoo Finance public quote endpoint (no key), cached 12h
-- **Chart history**: backfilled once a day from each provider's own series (RevenueCat: `GET /v2/projects/<id>/charts/mrr?resolution=day`), so the trend predates the install; the app's own readings cover today
+- **Chart history**: backfilled once a day from each provider's own series (RevenueCat: `GET /v2/projects/<id>/charts/mrr?resolution=day&currency=<display currency>`), so the trend predates the install; the app's own readings cover today
 
 ## Folder structure
 
@@ -58,7 +58,7 @@ Three rules the code sticks to:
 
 ## Verified against live APIs
 
-- **RevenueCat** — checked against a real project: the v2 overview returns `{"currency": "USD", "metrics": [{"id": "mrr", "value": …}]}`. The parser also accepts the flat shape RevenueCat's docs show.
+- **RevenueCat** — checked against a real project: the v2 overview, asked with `?currency=<display currency>`, returns `{"currency": "USD", "metrics": [{"id": "mrr", "value": …}]}`. The parser also accepts the flat shape RevenueCat's docs show.
 - Every other provider is implemented from its current API reference; response parsing is tolerant (unknown fields ignored, several field spellings accepted) precisely because these APIs move.
 
 ## Debug affordances

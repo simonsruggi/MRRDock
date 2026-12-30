@@ -92,6 +92,9 @@ struct SourcesView: View {
             if let error = state.error {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(DS.warn)
                     .font(.system(size: 11)).help(error)
+            } else if let error = metrics.historyErrors[source.id] {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(DS.warn)
+                    .font(.system(size: 11)).help("Chart history not updating. \(error)")
             } else if state.snapshot != nil {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(DS.up).font(.system(size: 11))
             }
@@ -188,7 +191,6 @@ struct SourceEditView: View {
         switch source.kind {
         case .revenuecat:
             optionField("Project ID", key: "projectId", help: "app.revenuecat.com → Project settings")
-            currencyPicker(help: "RevenueCat reports in your dashboard currency")
         case .stripe:
             optionField("Connected account ID (optional)", key: "stripeAccount")
             optionToggle("Include revenue over the last 28 days", key: "includeRevenue")

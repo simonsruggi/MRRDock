@@ -12,7 +12,7 @@ struct SettingsView: View {
                     Picker("Currency", selection: $storage.displayCurrency) {
                         ForEach(Format.currencies, id: \.self) { Text($0).tag($0) }
                     }
-                    .onChange(of: storage.displayCurrency) { _, _ in metrics.recompute() }
+                    .onChange(of: storage.displayCurrency) { _, _ in metrics.displayCurrencyChanged() }
 
                     Picker("Menu bar", selection: Binding(
                         get: { storage.menuBarMode },

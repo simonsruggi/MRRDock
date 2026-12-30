@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- RevenueCat figures match the dashboard in every currency: MRR, revenue and history are read in the display currency instead of being converted from dollars at today's rate
+- Changing the display currency reloads the chart history in the new currency
+- A source whose history can't be read gets a warning in Sources, with the reason: one is enough to stop the whole chart from updating
+
 ## 1.2.0
 
 - **MCP server**: Claude, Cursor and other MCP clients can ask MRRDock for MRR, ARR, revenue, subscriptions and MRR history (`MRRDock --mcp`). API keys stay in the Keychain and the tools only read

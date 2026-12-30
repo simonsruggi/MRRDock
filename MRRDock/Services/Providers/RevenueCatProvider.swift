@@ -8,6 +8,10 @@ import Foundation
 /// is what the user compares against.
 struct RevenueCatProvider: RevenueProvider {
     let kind: ProviderKind = .revenuecat
+    /// RevenueCat converts each purchase at the rate of the day it was made.
+    /// Reading dollars and converting the total at today's rate gives a
+    /// different figure, so the API is asked for the display currency directly.
+    let displayCurrency: String
 
     /// The dashboard shows project IDs both as `1c0213f5` and `proj1c0213f5`;
     /// the API wants the prefixed form.
@@ -20,11 +24,10 @@ struct RevenueCatProvider: RevenueProvider {
         guard let projectID = source.option("projectId").map(Self.normalizedProjectID) else { throw ProviderError.missingOption("Project ID") }
         let json = try await http.getObject(
             "https://api.revenuecat.com/v2/projects/\(projectID)/metrics/overview",
-            headers: ["Authorization": "Bearer \(secret)", "Accept": "application/json"])
+            headers: ["Authorization": "Bearer \(secret)", "Accept": "application/json"],
+            query: [URLQueryItem(name: "currency", value: displayCurrency)])
 
-        // The overview response carries the project's own currency; the setting
-        // is only a fallback for accounts whose response predates that field.
-        let currency = json.str("currency") ?? source.option("currency") ?? "USD"
+        let currency = json.str("currency") ?? "USD"
         let values = Self.metrics(from: json)
         var snapshot = ProviderSnapshot()
         if let mrr = values["mrr"] { snapshot.mrr = MoneyBag(Money(mrr, currency)) }
@@ -45,7 +48,8 @@ struct RevenueCatProvider: RevenueProvider {
         let json = try await http.getObject(
             "https://api.revenuecat.com/v2/projects/\(projectID)/charts/mrr",
             headers: ["Authorization": "Bearer \(secret)", "Accept": "application/json"],
-            query: [URLQueryItem(name: "resolution", value: "day"),
+            query: [URLQueryItem(name: "currency", value: displayCurrency),
+                    URLQueryItem(name: "resolution", value: "day"),
                     URLQueryItem(name: "start_date", value: Self.day(daysAgo: days)),
                     URLQueryItem(name: "end_date", value: Self.day(daysAgo: 0))])
 

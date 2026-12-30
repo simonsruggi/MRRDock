@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import os
 
 /// Fetches every source, converts, aggregates, and records the daily history
 /// point. The single place the rest of the app reads numbers from.
@@ -11,10 +12,14 @@ final class MetricsService: ObservableObject {
     @Published private(set) var aggregate = Aggregate()
     @Published private(set) var isRefreshing = false
     @Published private(set) var lastRefresh: Date?
+    /// Sources whose past can't be read. One is enough to stop the backfill of
+    /// the whole chart, so the UI has to name it.
+    @Published private(set) var historyErrors: [UUID: String] = [:]
 
     private let storage = StorageService.shared
     private let fx = FXService.shared
     private let http = HTTPClient()
+    private let log = Logger(subsystem: "com.simone.mrrdock", category: "history")
     private var refreshTask: Task<Void, Never>?
 
     private init() {}
@@ -47,12 +52,13 @@ final class MetricsService: ObservableObject {
         }
 
         let http = self.http
+        let currency = storage.displayCurrency
         var results: [UUID: Result<ProviderSnapshot, Error>] = [:]
         await withTaskGroup(of: (UUID, Result<ProviderSnapshot, Error>).self) { group in
             for source in sources {
                 let secret = storage.secret(for: source) ?? ""
                 group.addTask {
-                    let provider = ProviderRegistry.provider(for: source.kind)
+                    let provider = ProviderRegistry.provider(for: source.kind, displayCurrency: currency)
                     do {
                         if secret.isEmpty, source.kind != .custom {
                             throw ProviderError.missingSecret
@@ -104,10 +110,14 @@ final class MetricsService: ObservableObject {
         }
     }
 
-    /// Re-aggregates without hitting any API — used when the display currency
-    /// changes, so switching EUR→USD is instant instead of a full refresh.
-    func recompute() {
-        Task { await convertAndAggregate() }
+    /// Converts what is already loaded, so switching EUR→USD is instant, then
+    /// reads the sources and their history again in the new currency.
+    func displayCurrencyChanged() {
+        storage.lastBackfill = nil
+        Task {
+            await convertAndAggregate()
+            refresh(force: true)
+        }
     }
 
     /// Replaces the past of the chart with what the providers themselves
@@ -123,18 +133,34 @@ final class MetricsService: ObservableObject {
               MRRHistory.backfillDue(lastRun: storage.lastBackfill) else { return }
 
         let http = self.http
+        let target = storage.displayCurrency
         var perSource: [UUID: [DailyMRR]] = [:]
-        await withTaskGroup(of: (UUID, [DailyMRR]).self) { group in
+        var errors: [UUID: String] = [:]
+        await withTaskGroup(of: (UUID, Result<[DailyMRR], Error>).self) { group in
             for source in mrrSources {
                 let secret = storage.secret(for: source) ?? ""
                 group.addTask {
-                    let provider = ProviderRegistry.provider(for: source.kind)
-                    let history = try? await provider.history(source: source, secret: secret,
-                                                              http: http, days: 730)
-                    return (source.id, history ?? [])
+                    let provider = ProviderRegistry.provider(for: source.kind, displayCurrency: target)
+                    do {
+                        return (source.id, .success(try await provider.history(source: source, secret: secret,
+                                                                               http: http, days: 730)))
+                    } catch {
+                        return (source.id, .failure(error))
+                    }
                 }
             }
-            for await (id, history) in group { perSource[id] = history }
+            for await (id, result) in group {
+                switch result {
+                case .success(let history): perSource[id] = history
+                case .failure(let error): errors[id] = error.localizedDescription
+                }
+            }
+        }
+        guard !Task.isCancelled else { return }
+        historyErrors = errors
+        for source in mrrSources {
+            guard let error = errors[source.id] else { continue }
+            log.error("\(source.name, privacy: .public): \(error, privacy: .public)")
         }
 
         // A source that can't answer, or that failed, would drag every day of
@@ -143,8 +169,7 @@ final class MetricsService: ObservableObject {
         guard perSource.count == mrrSources.count, perSource.values.allSatisfy({ !$0.isEmpty }) else { return }
 
         let currencies = Set(perSource.values.flatMap { $0.map(\.money.currency) })
-        await fx.ensureRates(for: currencies, target: storage.displayCurrency)
-        let target = storage.displayCurrency
+        await fx.ensureRates(for: currencies, target: target)
         let totals = MRRHistory.dailyTotals(perSource, currency: target) { [fx] from, to in
             fx.cachedRate(from: from, to: to)
         }
@@ -189,7 +214,7 @@ final class MetricsService: ObservableObject {
 
     /// One-off test of a source's credentials, without touching app state.
     func test(source: Source, secret: String) async -> Result<ProviderSnapshot, Error> {
-        let provider = ProviderRegistry.provider(for: source.kind)
+        let provider = ProviderRegistry.provider(for: source.kind, displayCurrency: storage.displayCurrency)
         do { return .success(try await provider.fetch(source: source, secret: secret, http: http)) }
         catch { return .failure(error) }
     }

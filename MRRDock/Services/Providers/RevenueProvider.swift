@@ -74,10 +74,10 @@ extension RevenueProvider {
 }
 
 enum ProviderRegistry {
-    static func provider(for kind: ProviderKind) -> RevenueProvider {
+    static func provider(for kind: ProviderKind, displayCurrency: String) -> RevenueProvider {
         switch kind {
         case .stripe: return StripeProvider()
-        case .revenuecat: return RevenueCatProvider()
+        case .revenuecat: return RevenueCatProvider(displayCurrency: displayCurrency)
         case .paddle: return PaddleProvider()
         case .lemonsqueezy: return LemonSqueezyProvider()
         case .polar: return PolarProvider()

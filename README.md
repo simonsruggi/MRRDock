@@ -174,11 +174,11 @@ A restricted key is worth the extra minute: even if your Mac were compromised, t
 
 ### RevenueCat
 
-1. RevenueCat → **Project settings → API keys → New API key** (a **v2 secret key**), with read access to the project's overview metrics.
+1. RevenueCat → **Project settings → API keys → New API key** (a **v2 secret key**), with read access to **charts and metrics**: overview for the numbers, charts for the chart history.
 2. Copy the **Project ID** from the same settings page (`proj…`).
 3. Paste both into MRRDock.
 
-MRRDock reads RevenueCat's own MRR rather than recomputing one from the subscriber list, so the number matches the RevenueCat dashboard exactly — including its currency, which the app picks up automatically.
+MRRDock reads RevenueCat's own MRR rather than recomputing one from the subscriber list, and asks for it in your display currency. RevenueCat converts every purchase at the rate of the day it was made, so the number matches a dashboard set to the same currency.
 
 Add one source per project: the totals then include every app you ship.
 

@@ -35,6 +35,7 @@ enum MRRDockTools {
         }
 
         let http = HTTPClient()
+        let currency = storage.displayCurrency
         var states: [UUID: SourceState] = [:]
         await withTaskGroup(of: (UUID, SourceState).self) { group in
             for source in sources {
@@ -44,7 +45,7 @@ enum MRRDockTools {
                         return (source.id, SourceState(error: "Missing API key"))
                     }
                     do {
-                        let snapshot = try await ProviderRegistry.provider(for: source.kind)
+                        let snapshot = try await ProviderRegistry.provider(for: source.kind, displayCurrency: currency)
                             .fetch(source: source, secret: secret, http: http)
                         return (source.id, SourceState(snapshot: snapshot))
                     } catch {
@@ -56,7 +57,6 @@ enum MRRDockTools {
             for await (id, state) in group { states[id] = state }
         }
 
-        let currency = storage.displayCurrency
         let fx = FXService.shared
         let currencies = Set(states.values.flatMap { state -> [String] in
             guard let s = state.snapshot else { return [] }
