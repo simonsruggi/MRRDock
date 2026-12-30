@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Checks for updates every hour instead of every 6
+
 ## 1.2.1
 
 - RevenueCat figures match the dashboard in every currency: MRR, revenue and history are read in the display currency instead of being converted from dollars at today's rate

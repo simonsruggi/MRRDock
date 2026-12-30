@@ -114,7 +114,7 @@ brew install --cask simonsruggi/tap/mrrdock
 
 Or [**download MRRDock.zip**](https://github.com/simonsruggi/MRRDock/releases/latest), unzip it and drag the app to `/Applications`. It's signed with a Developer ID and notarized by Apple, so it opens with a double-click — no right-click dance, no "unidentified developer".
 
-**Auto-updates** are built in (Sparkle): MRRDock checks a signed update feed every 6 hours and offers new versions in place. Settings → *Check for updates* forces a check, and the Homebrew cask is marked `auto_updates true` so brew leaves it alone.
+**Auto-updates** are built in (Sparkle): MRRDock checks a signed update feed every hour and offers new versions in place. Settings → *Check for updates* forces a check, and the Homebrew cask is marked `auto_updates true` so brew leaves it alone.
 
 Prefer to build it yourself? See [Build from source](#build-from-source) — it takes one command.
 
